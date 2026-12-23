@@ -365,17 +365,14 @@ input[data-in],textarea[data-in]{cursor:text}
 .themeseg button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;height:30px;border-radius:var(--r3);font-size:12px;color:var(--sec);transition:background-color .12s,color .12s}
 .themeseg button:hover{color:var(--ink)}
 .themeseg button[aria-checked="true"]{background:var(--btn);color:var(--btn-ink);font-weight:500;box-shadow:var(--lift)}
-/* the sidebar can shrink to icons, the way Claude's does */
+/* the sidebar can shrink to icons, the way Claude's does. Open and shrunk share one geometry: the icons sit in the same column,
+   every row is the same height, and the logo, the "Main" row and the account keep their places. So nothing moves when the
+   sidebar opens or closes; only the labels come and go. */
 @media (min-width:861px){
-  .mini .side{padding-left:8px;padding-right:8px}
-  .mini .bname,.mini .sfind span,.mini .sfind kbd,.mini .nlabel,.mini .ni span,.mini .ni .cnt,.mini .recents,.mini .acct .who,.mini .acct>.ic:last-child,.mini .themeseg{display:none}
-  .mini .sh{flex-direction:column;height:auto;gap:8px;padding:0;align-items:center}
-  .mini .sh .brand{padding:0}
-  .mini .sfind,.mini .ni{justify-content:center;padding:0}
-  .mini .sfind{width:44px;margin:0 auto}
-  .mini .ni{width:44px;margin:2px auto;height:40px}
+  .mini .bname,.mini .sfind span,.mini .sfind kbd,.mini .ni span,.mini .ni .cnt,.mini .recents,.mini .acct .who,.mini .acct>.ic:last-child,.mini .themeseg{display:none}
+  .mini .nlabel{position:relative;visibility:hidden}  /* the row stays, so Home and the rest keep their places; a hairline stands in for its text */
+  .mini .nlabel::after{content:"";visibility:visible;position:absolute;left:var(--s25);right:var(--s25);top:50%;height:1px;background:var(--line)}
   .mini .ni .pip{position:absolute;top:8px;right:8px}
-  .mini .acct{justify-content:center;padding:6px 0}
 }
 .sidescrim{display:none}
 
@@ -1325,11 +1322,11 @@ b,strong{font-weight:600}
 .sh .bname b{font-size:var(--fs5);font-weight:600;letter-spacing:-.015em}
 .sh .bname small{font-size:var(--fs2);color:var(--ter)}
 .sh .ib.sm{color:var(--ter)}
-.sfind{height:34px;margin-bottom:var(--s3);padding:0 var(--s25);gap:var(--s25);border-radius:var(--r2);background:var(--surf);box-shadow:none;border:1px solid var(--ctl);color:var(--ter);font-size:var(--fs3);transition:background var(--tr),border-color var(--tr),color var(--tr)}
+.sfind{height:34px;margin-bottom:var(--s3);padding:0 var(--s25) 0 calc(var(--s35) - 1px);gap:var(--s15);border-radius:var(--r2);background:var(--surf);box-shadow:none;border:1px solid var(--ctl);color:var(--ter);font-size:var(--fs3);transition:background var(--tr),border-color var(--tr),color var(--tr)}
 .sfind:hover{background:var(--sunk);color:var(--ink2);box-shadow:none}
 .sfind kbd{font-size:var(--fs1);font-weight:500;color:var(--ter)}
 .nlabel{font-size:var(--fs1);font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--ter);padding:var(--s2) var(--s25) var(--s2)}
-.ni{height:36px;gap:var(--s3);padding:0 var(--s25);border-radius:var(--r2);font-size:var(--fs4);font-weight:500;color:var(--ink2);transition:background var(--tr),color var(--tr)}
+.ni{height:36px;gap:var(--s2);padding:0 var(--s25) 0 var(--s35);border-radius:var(--r2);font-size:var(--fs4);font-weight:500;color:var(--ink2);transition:background var(--tr),color var(--tr)}
 .ni .ic{color:var(--ter);transition:color var(--tr)}
 .ni:hover{background:var(--sunk);color:var(--ink2)}
 .ni:hover .ic{color:var(--ink2)}
@@ -1354,20 +1351,24 @@ b,strong{font-weight:600}
 .rc .mo{border-radius:var(--r1)}
 .rc .mo:hover{background:var(--surf);color:var(--ink)}
 .sfoot{border-top:1px solid var(--line);padding-top:var(--s2);margin-top:var(--s2)}
-.acct{padding:var(--s2);border-radius:var(--r2);min-height:46px;margin-top:0}
+.acct{padding:var(--s2) 7px;gap:11px;border-radius:var(--r2);min-height:46px;margin-top:0}
 .acct:hover,.acct[aria-expanded="true"]{background:var(--sunk)}
 .acct .who b{font-size:var(--fs3);font-weight:600}
 .acct .who span{font-size:var(--fs2);color:var(--ter)}
 .sbody{scrollbar-width:thin}
 @media (min-width:861px){
-  .mini .side{padding:var(--s35) var(--s2)}
-  .mini .sh{gap:var(--s2)}
-  .mini .sfind{width:44px;height:44px;margin:0 auto var(--s3);border-radius:var(--r2)}
-  .mini .ni{width:44px;height:44px;margin:var(--s05) auto;border-radius:var(--r2)}
-  .mini .acct{padding:0;min-height:44px}
-  .mini .acct .av{width:34px;height:34px;font-size:var(--fs3)}
   .mini .sbody{overflow-x:hidden}
-  .mini .nav{margin-top:var(--s2)}
+  /* the logo and the expand button share one spot: the button takes the logo's place while the pointer is on it or it has focus */
+  .mini .sh{position:relative}
+  .mini .sh .bmark{transition:opacity var(--tr)}
+  .mini .sh .ib.sm{position:absolute;inset:3px auto 3px calc(var(--s1) + 2px);width:34px;height:auto;border-radius:var(--r3);background:var(--sunk);color:var(--ink2);opacity:0;transition:opacity var(--tr),background var(--tr),color var(--tr)}
+  .mini .sh:hover .ib.sm,.mini .sh .ib.sm:focus-visible{opacity:1}
+  .mini .sh:hover .bmark,.mini .sh:has(.ib.sm:focus-visible) .bmark{opacity:0}
+}
+/* with no hover (a touch screen) the button simply stays, since it is the only way to open the rail */
+@media (min-width:861px) and (hover:none){
+  .mini .sh .ib.sm{opacity:1}
+  .mini .sh .bmark{opacity:0}
 }
 /* sidebar: header (logo, search) and footer (account) are fixed; .sbody is the single scroller between them */
 .side>.sh,.side>.sfind,.side>.sfoot{flex:none}
@@ -1719,21 +1720,38 @@ button.link::after{content:"";position:absolute;inset:-4px -3px}
 .ph{margin:0 0 var(--s5)}
 .ph>.grow>.lede:first-child{margin-top:0}
 
-/* the Library page header: tabs with counts and a sliding underline, the page's own actions on the right */
+/* the Library page header: tabs with counts and a sliding underline, the page's own actions on the right.
+   It is the same height on every tab, so moving between tabs never nudges the page below it: one 52px row where everything fits
+   (the tallest thing in it, the 36px language pill, keeps 8px above and below), and below that width the same two rows for every
+   tab (the tabs, then the actions), never a row that wraps on one tab and not on another. */
 #main.lgm>.lgph{flex:0 0 auto}
-.lgph{display:flex;align-items:flex-end;flex-wrap:wrap;gap:0 var(--s6);padding:0 var(--s7);border-bottom:1px solid var(--line);background:var(--surf);min-width:0}
-.ptabs{position:relative;display:flex;gap:var(--s6);flex:0 1 auto;min-width:0;max-width:100%;margin-bottom:-1px;overflow-x:auto;scrollbar-width:none}
+.lgph{--lgph-h:52px;display:flex;align-items:stretch;flex-wrap:nowrap;gap:0 var(--s6);height:var(--lgph-h);padding:0 var(--s7);border-bottom:1px solid var(--line);background:var(--surf);min-width:0}
+.ptabs{position:relative;display:flex;gap:var(--s6);flex:0 0 auto;min-width:0;max-width:100%;margin-bottom:-1px;overflow-x:auto;scrollbar-width:none}
 .ptabs::-webkit-scrollbar{display:none}
-.ptabs a{flex:0 0 auto;white-space:nowrap;display:flex;align-items:center;gap:var(--s2);padding:var(--s35) 0 var(--s3);font-size:var(--fs4);font-weight:500;color:var(--sec);text-decoration:none;transition:color var(--tr)}
+.ptabs a{flex:0 0 auto;white-space:nowrap;display:flex;align-items:center;gap:var(--s2);padding:0;font-size:var(--fs4);font-weight:500;color:var(--sec);text-decoration:none;transition:color var(--tr)}
 .ptabs a:hover{color:var(--ink)}
 .ptabs a.on{color:var(--ink);font-weight:600}
 .ptabs a:focus-visible{outline:2px solid var(--focus);outline-offset:-2px;border-radius:var(--r1)}
 .ptabs a .cnt{font-size:var(--fs1);font-weight:600;background:var(--sunk);color:var(--sec);border-radius:var(--r1);padding:1px var(--s15);line-height:1.55;font-variant-numeric:tabular-nums;transition:background var(--tr),color var(--tr)}
 .ptabs a.on .cnt{background:var(--tint);color:var(--brandInk)}
 .ptabs .ind{position:absolute;left:0;bottom:0;height:2px;width:var(--iw,0px);transform:translateX(var(--ix,0px));background:var(--brand);border-radius:2px 2px 0 0;pointer-events:none;transition:transform .24s cubic-bezier(.2,.8,.2,1),width .24s cubic-bezier(.2,.8,.2,1)}
-.lgph .lgxa{margin-left:auto;display:flex;align-items:center;min-width:0;padding:var(--s2) 0}
+.lgph .lgxa{margin-left:auto;display:flex;align-items:center;min-width:0;padding:0}
 @media (prefers-reduced-motion:reduce){.ptabs .ind{transition:none}}
-@media (max-width:700px){.lgph{padding:0 var(--s4)}.ptabs{gap:var(--s5);width:100%}.lgph .lgxa{width:100%;padding:var(--s2) 0 var(--s3)}}
+/* two rows, for every tab alike, once the widest tab's tabs and actions stop fitting side by side:
+   below 1128px with the sidebar open (its 248px leaves the page under 880px), below 952px with it shrunk to icons (72px). Same rules, once for each. */
+@media (max-width:1127px){
+  .shell:not(.mini) .lgph{height:auto;flex-wrap:wrap;gap:0}
+  .shell:not(.mini) .lgph .ptabs{flex:0 0 100%;height:calc(var(--lgph-h) - 6px);margin-bottom:0}
+  .shell:not(.mini) .lgph .lgxa{flex:0 0 calc(100% + var(--s2));height:calc(var(--lgph-h) - 4px);margin:0 calc(var(--s1) * -1);padding:0 var(--s1);overflow-x:auto;scrollbar-width:none}
+  .shell:not(.mini) .lgph .lgxa::-webkit-scrollbar{display:none}
+}
+@media (max-width:951px){
+  .shell.mini .lgph{height:auto;flex-wrap:wrap;gap:0}
+  .shell.mini .lgph .ptabs{flex:0 0 100%;height:calc(var(--lgph-h) - 6px);margin-bottom:0}
+  .shell.mini .lgph .lgxa{flex:0 0 calc(100% + var(--s2));height:calc(var(--lgph-h) - 4px);margin:0 calc(var(--s1) * -1);padding:0 var(--s1);overflow-x:auto;scrollbar-width:none}
+  .shell.mini .lgph .lgxa::-webkit-scrollbar{display:none}
+}
+@media (max-width:700px){.lgph{padding:0 var(--s4)}.ptabs{gap:var(--s5)}}
 
 /* pass 7: the Assistant's composer while it listens, and answers that have no chips of their own */
 .composer.listening{box-shadow:inset 0 0 0 1px var(--brand),0 0 0 4px color-mix(in srgb,var(--brand) 16%,transparent),var(--shadow)}
@@ -1754,6 +1772,11 @@ button.link::after{content:"";position:absolute;inset:-4px -3px}
 }
 
 /* where index.html's own screens sit. These rules are outside the fence, because the parts they style are the full app's own */
+/* the Library header's actions are the full app's own (they sit inside .leg): one line, left to right, never wrapping, so the row is the same height on every tab.
+   The status text is the one thing that gives way when the row is tight. */
+.lgph .lgpst{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:1127px){.shell:not(.mini) .lgph .lgpa{justify-content:flex-start;flex-wrap:nowrap;white-space:nowrap}}
+@media (max-width:951px){.shell.mini .lgph .lgpa{justify-content:flex-start;flex-wrap:nowrap;white-space:nowrap}}
 #main.lgm{overflow:hidden;display:flex;flex-direction:column;scrollbar-gutter:auto}
 #main.lgm>#lgapp{flex:1;min-height:0;height:auto}
 .bar .lgb{flex:1;min-width:0;display:flex;align-items:center;align-self:stretch}
@@ -2265,6 +2288,7 @@ function tipNode(lines){const t=$('#tip');t.textContent='';lines.forEach(([cls,t
 function placeTip(t,x,y){t.classList.add('on');const r=t.getBoundingClientRect();let left=x+14,top=y-r.height-10;if(left+r.width>innerWidth-8)left=x-r.width-14;if(left<8)left=8;if(top<8)top=y+18;t.style.left=left+'px';t.style.top=top+'px'}
 function showTipRows(head,rows,x,y){const t=tipNode([['tl1',head]].concat(rows.map(r=>['tl2',r[0]+'  '+r[1],r[2]])));placeTip(t,x,y)}
 function showTip(txt,x,y){clearTimeout(tipT);const p=txt.split('|');const t=tipNode([['tl1',p[0]],['tl2',p[1]]].concat(p[2]?[['tl3',p[2]]]:[]));placeTip(t,x,y)}
+function showTipBeside(txt,r){const t=tipNode([['tl1',txt]]);t.classList.add('on');const b=t.getBoundingClientRect();t.style.left=Math.min(r.right+10,innerWidth-b.width-8)+'px';t.style.top=clamp(r.top+r.height/2-b.height/2,8,innerHeight-b.height-8)+'px'}
 function showTipAt(txt,r){const t=tipNode([['tl1',txt]]);t.classList.add('on');const b=t.getBoundingClientRect();let left=clamp(r.left+r.width/2-b.width/2,8,innerWidth-b.width-8),top=r.top-b.height-8;if(top<8)top=r.bottom+8;t.style.left=left+'px';t.style.top=top+'px'}
 function hideTip(){clearTimeout(tipT);$('#tip').classList.remove('on')}
 
@@ -2377,17 +2401,17 @@ const CG_ORDER=['Pinned','Today','Yesterday','This week','Earlier'];
 const chatGroup=c=>{const d=(Date.now()-c.t)/36e5;return c.pin?'Pinned':d<24?'Today':d<48?'Yesterday':d<168?'This week':'Earlier'};
 function recentsHTML(){
   const list=U.chats.slice().sort((a,b)=>(b.pin||0)-(a.pin||0)||b.t-a.t).slice(0,10),here=U.route.name==='chat'&&U.cur;
-  return`<div class="chhd"><span>Chats</span><a href="#/chats">See all</a></div>`+list.map(c=>`<div class="rc${here===c.id?' on':''}"><button class="t ell" data-go="/chat/${c.id}" ${here===c.id?'aria-current="page"':''}>${esc(c.title)}</button>${c.pin?`<span class="pinned" data-tip="Pinned">${ic('pin',12)}</span>`:''}<button class="mo" data-a="chatmenu" data-p="${c.id}" aria-label="Options for ${esc(c.title)}" aria-haspopup="menu">${ic('more',16)}</button></div>`).join('');
+  return`<div class="chhd"><span>Chats</span><a href="#/chats">See all</a></div>`+list.map(c=>`<div class="rc${here===c.id?' on':''}"><button class="t ell" data-go="/chat/${c.id}" ${here===c.id?'aria-current="page"':''}>${esc(c.title)}</button>${c.pin?`<span class="pinned" data-tip="Pinned">${ic('pin',12)}</span>`:''}<button class="mo" data-a="chatmenu" data-p="${c.id}" aria-label="Options for ${esc(c.title)}" aria-haspopup="menu" data-tip="Options">${ic('more',16)}</button></div>`).join('');
 }
 function sideHTML(){
   const mini=U.side==='mini';
   const nav=navModel().filter(i=>!navHidden(i[0])).map(navItem).join('');
-  return`<div class="sh"><a class="brand" href="#/home" aria-label="${APP}, go to Home"><span class="bmark">${logo(24)}</span><span class="bname"><b>${APP}</b><small>${esc(CO.name)}</small></span></a><span class="grow"></span>
+  return`<div class="sh"><a class="brand" href="#/home" aria-label="${APP}, go to Home"${mini?` data-tip="${APP} · Home"`:''}><span class="bmark">${logo(24)}</span><span class="bname"><b>${APP}</b><small>${esc(CO.name)}</small></span></a><span class="grow"></span>
     <button class="ib sm" data-a="side" data-tip="${mini?'Expand sidebar':'Collapse sidebar'}" aria-label="${mini?'Expand sidebar':'Collapse sidebar'}" aria-pressed="${mini}">${ic('sidebar',18)}</button></div>
   <button class="sfind" data-a="search" ${mini?'data-tip="Search"':''} aria-label="Search">${ic('search',18)}<span>Search…</span><kbd>${/Mac|iP/.test(navigator.platform)?'⌘K':'Ctrl K'}</kbd></button>
   <div class="sbody"><div class="nlabel">Main</div><nav class="nav" aria-label="Main">${nav}</nav><div class="recents">${recentsHTML()}</div></div>
   <div class="sfoot">
-   <button class="acct" data-a="acctmenu" aria-haspopup="menu" aria-label="Account menu"><span class="av" style="--av:${avc(ME.id)}">M</span><span class="who"><b class="ell">${ME.name}</b><span class="ell">${esc(ME.email)}</span></span>${ic('updown',16)}</button></div>`;
+   <button class="acct" data-a="acctmenu" aria-haspopup="menu" aria-label="Account menu"${mini?` data-tip="${esc(ME.name)} · Account"`:''}><span class="av" style="--av:${avc(ME.id)}">M</span><span class="who"><b class="ell">${ME.name}</b><span class="ell">${esc(ME.email)}</span></span>${ic('updown',16)}</button></div>`;
 }
 
 /* ════════ shell: top bar ════════
@@ -2822,7 +2846,7 @@ function chatListHTML(list){
   const order=['Pinned','Today','Yesterday','This week','Earlier'];let out='';
   order.forEach(g=>{const l=list.filter(c=>grp(c)===g);if(!l.length)return;out+=`<div class="gl">${g}</div><div class="list card pad0">${l.map(c=>{
     const u=c.msgs.find(m=>m.r==='u'),a=c.msgs.find(m=>m.r==='a'),hasChart=a&&a.blocks&&a.blocks.some(b=>b.k==='chart');
-    return`<div class="crow2"><a class="row hv" href="#/chat/${c.id}"><span class="si">${ic(c.pin?'pin':'chat',16)}</span><span class="grow"><span class="t ell">${esc(c.title)}</span><span class="s ell">${esc(u?u.text:'')}${hasChart?' · includes a chart':''}</span></span><span class="ter sm">${chatAgo(c.t)}</span></a><button class="ib sm mo2" data-a="chatmenu" data-p="${c.id}" aria-label="Options for ${esc(c.title)}" aria-haspopup="menu">${ic('more',16)}</button></div>`}).join('')}</div>`});
+    return`<div class="crow2"><a class="row hv" href="#/chat/${c.id}"><span class="si">${ic(c.pin?'pin':'chat',16)}</span><span class="grow"><span class="t ell">${esc(c.title)}</span><span class="s ell">${esc(u?u.text:'')}${hasChart?' · includes a chart':''}</span></span><span class="ter sm">${chatAgo(c.t)}</span></a><button class="ib sm mo2" data-a="chatmenu" data-p="${c.id}" aria-label="Options for ${esc(c.title)}" aria-haspopup="menu" data-tip="Options">${ic('more',16)}</button></div>`}).join('')}</div>`});
   return out}
 const chatAgo=t=>{const m=(Date.now()-t)/6e4;return m<2?'Just now':m<60?Math.round(m)+' min ago':m<1440?Math.round(m/60)+' hr ago':m<2880?'Yesterday':new Date(t).toLocaleDateString('en-US',{month:'short',day:'numeric'})};
 INP.cq=v=>{U.cq=v;const l=$('#chatlist');if(l){const q=v.toLowerCase();l.innerHTML=chatListHTML(U.chats.filter(c=>!q||c.title.toLowerCase().includes(q)||c.msgs.some(m=>m.r==='u'&&m.text.toLowerCase().includes(q))).sort((a,b)=>(b.pin||0)-(a.pin||0)||b.t-a.t))}};
@@ -3129,7 +3153,7 @@ function hvToggle(){
 /* the Dictations page in Library: the orb and its caption, then how to dictate without it */
 function dictTopHTML(){
   const h=U.hd,key=(typeof LG!=='undefined'&&LG.db?LG.db.settings.hotkey:'Fn');
-  return`<div class="dtop" id="dtop"><button class="hmic" data-ha="hdtog" aria-label="${h?'Stop and copy what you said':'Start talking'}">${hOrb()}${ic(h?'stop':'mic',h?26:30,2.25)}</button><div class="hcap" aria-live="polite">${hdCap(1)}</div>
+  return`<div class="dtop" id="dtop"><button class="hmic" data-ha="hdtog" aria-label="${h?'Stop and copy what you said':'Start talking'}" data-tt="${h?'Stop and copy':'Start talking'}">${hOrb()}${ic(h?'stop':'mic',h?26:30,2.25)}</button><div class="hcap" aria-live="polite">${hdCap(1)}</div>
   <p class="dhint"><span>Or hold <span class="kb">${esc(key)}</span> anywhere on your Mac</span><i class="sep"></i><span>On device, audio never leaves your Mac</span></p></div>`;
 }
 function dictRefresh(){const e=document.getElementById('dtop');if(!e)return;const t=document.createElement('div');t.innerHTML=dictTopHTML();const n=t.querySelector('#dtop');if(n)e.replaceWith(n)}
@@ -3213,7 +3237,7 @@ function homeBrief(P){
 PAGE.home=()=>{
   const P=curPreset(),v=curView(),edit=U.edit,pers=v.id==='personal',h=U.hd,q=U.hq||'';
   const glow=P.talk?`<div class="hglow" aria-hidden="true"><div class="hgi"><i class="a"></i><i class="b"></i></div></div>`:'';
-  const top=P.talk?`<button class="hmic" data-a="hmic" aria-label="${h?'Stop and copy what you said':'Start talking'}">${hOrb()}${ic(h?'stop':'mic',h?26:30,2.25)}</button><div class="hcap" aria-live="polite">${hdCap()}</div>`:`<p class="hsub">${longDate(NOW)} · ${CO.name}</p>`;
+  const top=P.talk?`<button class="hmic" data-a="hmic" aria-label="${h?'Stop and copy what you said':'Start talking'}" data-tip="${h?'Stop and copy':'Start talking'}">${hOrb()}${ic(h?'stop':'mic',h?26:30,2.25)}</button><div class="hcap" aria-live="polite">${hdCap()}</div>`:`<p class="hsub">${longDate(NOW)} · ${CO.name}</p>`;
   const lis=!!U.hv,txt=lis?U.hv.text:q;
   const ask=`<form class="hask2${lis?' listening':''}" data-form="homeask" role="search">${ic('sparkles',20)}<input id="hin" data-in="hdraft" value="${esc(txt)}" placeholder="${lis?'Listening…':esc(P.ph)}" aria-label="Ask Kept anything" autocomplete="off" ${lis?'readonly':''}>${P.talk||lis?'':`<button type="button" class="ib dict" data-a="dictate" aria-label="Dictate your question" data-tip="Dictate">${ic('mic',20)}</button>`}<button type="submit" class="ib dark" id="hsend" aria-label="Ask" ${txt.trim()&&!lis?'':'hidden'}>${ic('up2',18,2)}</button>${lis?`<button type="button" class="vbtn on" id="hvoice" data-a="hvoice" aria-label="Done, send what you said">${ic('stop',15,2)}<span>Done</span></button>`:`<button type="button" class="vbtn" id="hvoice" data-a="hvoice" data-tip="Say your question" ${q.trim()?'hidden':''}>${ic('wave3',18,2)}<span>Voice</span></button>`}</form>`;
   const start=P.talk?`<div class="chips hstart">${P.starters.slice(0,3).map(s=>`<button class="chip" data-a="ask" data-p="${esc(s)}">${esc(s)}</button>`).join('')}</div>`:'';
@@ -3225,7 +3249,7 @@ PAGE.home=()=>{
   ${edit?`<div class="banner info editb" role="status">${ic('sliders',18)}<span class="grow"><b>Customizing ${esc(v.n)}.</b> Drag cards, or use the arrows, to rearrange. Changes save automatically.</span><button class="btn sm" data-a="addw">${ic('plus',15,2)}Add a widget</button>${v.custom?`<button class="btn sm q" data-a="renview">Rename</button><button class="btn sm q bad" data-a="delview">Delete</button>`:`<button class="btn sm q" data-a="resetview">Reset</button>`}</div>`:''}
   <div class="wgrid${U.dim?' dim':''}" id="wgrid">${v.w.map((w,i)=>widgetHTML(w,i,edit)).join('')}${edit?`<button class="card w s1 addcard" data-a="addw">${ic('plus',22)}<span>Add a widget</span></button>`:''}</div>
   ${!v.w.length&&!edit?`<div class="empty card">${ic('layout',30)}<h3>This dashboard is empty</h3><p>Add widgets, or ask a question in chat and pin the answer here.</p><button class="btn p" data-a="edit">${ic('plus',16,2)}Add widgets</button></div>`:''}
-  ${U.tipc?'':`<div class="tipbar">${ic('bulb',18)}<span class="grow"><b>Tip:</b> any chart in a chat can be pinned to Home. Ask a question, then choose <b>Pin to Home</b>.</span><button class="ib sm" data-a="tipx" aria-label="Dismiss tip">${ic('x',16)}</button></div>`}</section></div>`};
+  ${U.tipc?'':`<div class="tipbar">${ic('bulb',18)}<span class="grow"><b>Tip:</b> any chart in a chat can be pinned to Home. Ask a question, then choose <b>Pin to Home</b>.</span><button class="ib sm" data-a="tipx" aria-label="Dismiss tip" data-tip="Dismiss">${ic('x',16)}</button></div>`}</section></div>`};
 /* the glow fades as the page scrolls over it */
 function updGlow(){const g=$('.hglow'),m=$('#main');if(!g||!m)return;g.style.setProperty('--gv',String(clamp(1-m.scrollTop/(m.clientHeight*.7),0,1).toFixed(3)))}
 AFTER.home=()=>{updGlow()};
@@ -3815,9 +3839,14 @@ document.addEventListener('keydown',e=>{
 
 /* tooltips, charts and drag and drop */
 let tipTimer=null;
-const tipEl=t=>t.closest&&t.closest('[data-tip]');
+/* a control with no visible text and no tooltip of its own (an icon button, an avatar) gets its accessible name as one, so none is left unexplained */
+const tipEl=t=>{if(!t.closest)return null;const el=t.closest('[data-tip]');if(el)return el;
+  const c=t.closest('button,a[href],[role="button"],[role="tab"],[role="menuitem"]');
+  if(c&&!c.closest('.leg,[data-tt],[title]')&&!(c.innerText||'').trim()){const n=c.getAttribute('aria-label');if(n&&n.length<=40){c.dataset.tip=n;return c}}
+  return null};
 function tipShow(el,e){const txt=el.dataset.tip;if(!txt||el.closest('.leg'))return;
   if(txt.includes('|')){if(e&&e.clientX!=null)showTip(txt,e.clientX,e.clientY);else{const r=el.getBoundingClientRect();showTip(txt,r.left+r.width/2,r.top)}}
+  else if(el.closest('#side')&&innerWidth>860)showTipBeside(txt,el.getBoundingClientRect());
   else showTipAt(txt,el.getBoundingClientRect())}
 document.addEventListener('mouseover',e=>{const el=tipEl(e.target);clearTimeout(tipTimer);if(!el||!el.dataset.tip){return}if(el.contains(e.relatedTarget))return;
   tipTimer=setTimeout(()=>tipShow(el,e),el.dataset.tip.includes('|')?0:380)});
@@ -3825,6 +3854,7 @@ document.addEventListener('mouseout',e=>{const el=tipEl(e.target);if(!el||el.con
 document.addEventListener('focusin',e=>{const el=tipEl(e.target);if(el&&el.matches(':focus-visible'))tipShow(el)});
 document.addEventListener('focusout',()=>{clearTimeout(tipTimer);hideTip()});
 document.addEventListener('scroll',()=>{clearTimeout(tipTimer);hideTip()},true);
+document.addEventListener('mousedown',()=>{clearTimeout(tipTimer);hideTip()},true);
 document.addEventListener('mousemove',e=>{
   const c=e.target.closest&&e.target.closest('.chart[data-chart]');
   if(c&&c._lc){lineHover(e);U.hc=c}else if(U.hc){lineLeave(U.hc);U.hc=null}
@@ -4083,7 +4113,7 @@ const lgDue=t=>t.late?'<b class="late">Overdue</b>':/^(today|\d{1,2}:\d{2}\s*[ap
 function lgDictAdd(tx){if(LGREADY&&tx)LG.addDictation(tx)}
 Object.assign(wInner,{
  tasks(sz){const l=LGREADY?LG.homeTasks(sz===4?6:4):[];
-  return`${wHead('Tasks due','Yours, soonest first',{link:['All tasks','#/library/tasks']})}<div class="list">${l.map(t=>`<div class="row trow"><button class="chk" data-a="lgtdone" data-p="${esc(t.id)}" role="checkbox" aria-checked="false" aria-label="Mark “${esc(t.t)}” done">${ic('check',13,2.4)}</button><a class="grow" href="#/library/tasks" data-a="lgtopen" data-p="${esc(t.id)}"><span class="t">${esc(t.t)}</span><span class="s ell">${lgDue(t)}${t.meeting?' · '+esc(t.meeting):''}</span></a>${t.pri==='hi'?'<span class="tag bad">High</span>':''}</div>`).join('')||'<div class="empty"><p>Nothing due. Nice.</p></div>'}</div>`},
+  return`${wHead('Tasks due','Yours, soonest first',{link:['All tasks','#/library/tasks']})}<div class="list">${l.map(t=>`<div class="row trow"><button class="chk" data-a="lgtdone" data-p="${esc(t.id)}" role="checkbox" aria-checked="false" aria-label="Mark “${esc(t.t)}” done" data-tip="Mark done">${ic('check',13,2.4)}</button><a class="grow" href="#/library/tasks" data-a="lgtopen" data-p="${esc(t.id)}"><span class="t">${esc(t.t)}</span><span class="s ell">${lgDue(t)}${t.meeting?' · '+esc(t.meeting):''}</span></a>${t.pri==='hi'?'<span class="tag bad">High</span>':''}</div>`).join('')||'<div class="empty"><p>Nothing due. Nice.</p></div>'}</div>`},
  dicts(){const l=LGREADY?LG.dictations(3):[];
   return`${wHead('Recent dictations','Copied to your clipboard when you said them',{link:['All dictations','#/dictation']})}<div class="list">${l.map(d=>`<div class="row"><span class="grow"><span class="t wrapt">${esc(clip(d.tx,110))}</span><span class="s">${esc(d.time==='Just now'?'Just now':d.when==='today'?'Today, '+d.time:d.time)}</span></span><button class="ib sm" data-a="lgcopyd" data-p="${esc(d.id)}" aria-label="Copy again" data-tip="Copy again">${ic('copy',16)}</button></div>`).join('')||'<div class="empty"><p>Nothing dictated yet. Tap the microphone on Home to start.</p></div>'}</div>`}
 });

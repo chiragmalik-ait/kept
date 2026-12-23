@@ -5143,7 +5143,10 @@
 .leg .hdone p{font-size:16px;line-height:1.5;max-width:44ch}
 
 /* ── pass 7: the Dictations page opens with Home's orb; the history list stays ── */
-.leg .dpage{max-width:880px;margin:0 auto;width:100%}
+/* the page itself spans the whole area, so its scrollbar sits at the window's edge and not at the edge of a narrow box.
+   Its content is still held to the same 880px (padding included) and centred, by padding the sides instead of narrowing the page */
+.leg .dpage{width:100%}
+.leg .body.dpage{padding-left:max(var(--bp),calc(50% - 440px + var(--bp)));padding-right:max(var(--bp),calc(50% - 440px + var(--bp)))}
 .leg .dtop{display:flex;flex-direction:column;align-items:center;text-align:center;padding:var(--s4) 0 var(--s2)}
 .leg .dtop .hmic{margin-bottom:var(--s2)}
 .leg .dtop .hcap{margin-top:0;min-height:64px}
